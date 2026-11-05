@@ -1,16 +1,46 @@
 # Java integration quick start
 
-Compile against the ordinary Sky’s Ley Lines JAR for NeoForge 1.21.1. Install that mod separately in the runtime. If your integration is optional, declare it as optional in `META-INF/neoforge.mods.toml` and use a dedicated integration class. Check `ModList.get().isLoaded("skysleylines")` before loading that class so your mod can start when the dependency is absent.
-
-For a local Gradle build, a direct compile dependency can look like this.
+Add the MMD Maven repository and the Ley Lines dependency to your NeoForge 1.21.1 build. Gradle fetches the published JAR on demand.
 
 ```groovy
+repositories {
+    maven {
+        url = 'https://maven.moddev.zone/releases/'
+        content { includeModule 'zone.moddev.mc.skysleylines', 'SkysLeyLines' }
+    }
+}
+
+configurations {
+    leyLinesMod {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+    compileOnly.extendsFrom(leyLinesMod)
+}
+
 dependencies {
-    compileOnly files('libs/SkysLeyLines-0.5.4.121012.jar')
+    leyLinesMod 'zone.moddev.mc.skysleylines:SkysLeyLines:0.5.4.121012'
 }
 ```
 
-Stage the ordinary dependency JAR as a mod in your development run’s `mods` directory. For release, declare a version range that covers the API you use and the versions you tested. This example declares an optional dependency on the exact build documented here. Replace `yourmod` with your mod ID and use `type="required"` if your mod relies on Ley Lines to function.
+For NeoGradle, stage the resolved JAR in each development run’s `mods` directory so NeoForge discovers it as a mod. This example assumes `run/client` and `run/server` are the run working directories. Adjust the destination to match your project. [NeoGradle run configuration](https://docs.neoforged.net/toolchain/docs/plugins/ng/#managing-runs)
+
+```groovy
+['client', 'server'].each { runName ->
+    def suffix = runName.capitalize()
+    def stage = tasks.register("stageLeyLinesFor$suffix", Copy) {
+        from configurations.leyLinesMod
+        into layout.projectDirectory.dir("run/$runName/mods")
+        rename { 'skysleylines-dev.jar' }
+    }
+    tasks.configureEach {
+        if (name == "run$suffix" || name == "ideBeforeRun$suffix") dependsOn stage
+    }
+}
+```
+
+Install Sky’s Ley Lines alongside your mod in a regular game instance. For an optional integration, check `ModList.get().isLoaded("skysleylines")` before loading any class that imports its API. Declare a version range in `META-INF/neoforge.mods.toml` that covers the API versions you tested. Replace `yourmod` below with your mod ID. Use `type="required"` if your mod relies on Ley Lines to function.
 
 ```toml
 [[dependencies.yourmod]]
