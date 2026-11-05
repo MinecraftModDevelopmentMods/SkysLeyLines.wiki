@@ -1,0 +1,49 @@
+# KubeJS reference
+
+`LeyLines` is available in startup and server scripts when KubeJS is installed. The startup binding registers currencies. The server binding works with a live server level and player. Use a normal server event for ledger operations. [KubeJS Tutorial](https://github.com/MinecraftModDevelopmentMods/SkysLeyLines/wiki/KubeJS-Tutorial)
+
+| Script scope | Call | Behavior |
+| --- | --- | --- |
+| Startup | `registerCurrency(id, unitsPerRaw)` | Call in `StartupEvents.init`. Use a unique `kubejs:` ID and a positive exact rate string. Restart the process after changes. |
+| Server | `inspectAt(level, x, y, z)` | Returns a read-only map for that block. `account` is null outside an eligible nexus. |
+| Server | `convertAt(level, x, y, z, currency, raw, consumer[, actor])` | Exchanges raw for whole units of an active currency. |
+| Server | `spendAt(level, x, y, z, currency, units, consumer[, actor])` | Consumes whole units of an active currency and frees capacity. |
+| Server | `returnToRawAt(level, x, y, z, currency, units, consumer[, actor])` | Exchanges whole units back into raw at the saved rate, including retained inactive currencies. |
+| Server | `grantVision(player, source, durationTicks[, style])` | Grants or renews this source for a positive number of server ticks. |
+| Server | `revokeVision(player, source)` | Removes this source’s grant. |
+
+Use a `ServerLevel`, integer block coordinates, and namespaced IDs for the currency, consumer, and vision source. An optional actor must be a `ServerPlayer` in the same level. Syntax errors, the wrong actor level, or calls from the wrong thread can raise an exception instead of returning a transaction status.
+
+Rates and transaction amounts must be strings. Use `'1000'` for whole units, or `'3/2'` for an exact raw amount or rate. An amount must be positive for a transaction, and spending and returning use whole units. Conversion must result in whole currency units. For example, a rate of `'3/2'` gives 3 units for `'2'` raw. Converting `'1'` raw at that rate yields `NON_INTEGRAL_OUTPUT`. Keep amounts as strings when displaying or passing them back, since JavaScript numbers can round large integers.
+
+## Read a map
+
+Use `.get('key')` for maps returned by the bridge. Here is an inspection you can use inside a server event with a player.
+
+~~~js
+const player = event.player
+const pos = player.blockPosition()
+const reading = LeyLines.inspectAt(player.serverLevel(), pos.x, pos.y, pos.z)
+const account = reading.get('account')
+if (account !== null) {
+  const balance = account.get('balance')
+  const aether = balance.get('currencies').get('kubejs:survey_aether')
+  if (aether !== null) player.tell('Survey aether: ' + aether.get('units'))
+}
+~~~
+
+| Map | Keys |
+| --- | --- |
+| Inspection | `dimension` (string), `x`, `y`, `z` (integers), `active` (boolean), `naturalStrength`, `lineStrength`, `nexusStrength`, `verticalFactor`, `dimensionalResistance` (numbers), `account` (map or null). |
+| Account | `nexus` (ID string), `strength` (intrinsic strength), `rechargeTicks` (effective full-refill interval), `balance` (snapshot). |
+| Balance snapshot | `raw` and `total` (exact strings in raw equivalents), `capacity` (integer), `tick` (string), `currencies` (map keyed by full currency ID). |
+| Currency row | `units` (whole-unit string), `unitsPerRaw` (exact rate string), `active` (boolean). Zero-balance and retained inactive currencies can appear. |
+| Transaction result | `succeeded` (boolean) and `status` (string). Success also adds `nexus`, `revision` (string), and `before` and `after` snapshots. |
+
+Reading an account creates no reservation. Transactions choose the nearest eligible nexus, with a stable tie-break, and apply all changes to that account together. A script can read a quote and then find that a later spend fails because another action used the funds first. Check the actual spend result. Common statuses include `NO_NEXUS`, `INSUFFICIENT_RAW`, `INSUFFICIENT_CURRENCY`, `INACTIVE_CURRENCY`, and `CANCELLED` from a protection hook. [Full status table](https://github.com/MinecraftModDevelopmentMods/SkysLeyLines/wiki/Java-API-Reference#convert-spend-and-return)
+
+## Ley Vision and script lifecycle
+
+Use `skysleylines:river`, `skysleylines:crackle`, `skysleylines:sparkles`, or `skysleylines:glow`, or omit the style for the server default. Java add-ons can register more styles. Use a different namespaced source for each spell or item whose expiry should be independent. Reusing a source sets a new expiry from the current tick. Other active sources and the operator toggle can keep vision visible. Grants end on logout or respawn.
+
+Use `/reload` for server script edits. Restart the process to add, change, or remove startup currency definitions. Scripts can call transactions as part of pack gameplay without an operator command. Implement the pack’s access rules in the event handler and pass the player actor so Java protection hooks can evaluate the request. [Java protection hooks](https://github.com/MinecraftModDevelopmentMods/SkysLeyLines/wiki/Java-API-Reference#checks-and-notifications)
