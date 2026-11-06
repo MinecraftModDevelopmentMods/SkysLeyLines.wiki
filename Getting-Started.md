@@ -27,6 +27,8 @@ An operator can use `/skysleylines vision on`. An installed mod or a pack script
 
 A nexus has one shared pool. An add-on can convert raw magic into a named currency and let machines or spells spend that currency. Converted balances still occupy part of the same pool. Spending currency creates space for raw magic to recharge.
 
+An add-on can also give you a personal pool for a currency such as mana. Once converted units move into that pool, they leave the nexus account and you can spend them on abilities away from the nexus. [Player Energy Pools](https://github.com/MinecraftModDevelopmentMods/SkysLeyLines/wiki/Player-Energy-Pools)
+
 For example, a machine might convert 5 raw magic into 5,000 aether at a rate of 1,000 aether per raw. The conversion leaves the total charge unchanged. Spending 1,000 aether frees space for 1 raw magic to recharge. The world’s saved currency rate determines the actual amount.
 
 To inspect exact amounts with a Ley Meter or an operator command, see the [server operator guide](https://github.com/MinecraftModDevelopmentMods/SkysLeyLines/wiki/Server-Commands-and-Ley-Meter).

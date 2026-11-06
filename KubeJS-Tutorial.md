@@ -49,7 +49,7 @@ Use `/reload` after editing this server script. The hand check keeps the example
 
 ## 3. Try it in a world
 
-1. In the Overworld, run `/skysleylines locate nexus` as an operator. Move to a crossing, then use `/skysleylines account` to check that you are within reach. Use the same spot for both interactions.
+1. In the Overworld, run `/skysleylines locate nexus` as an operator. Move to a crossing, then use `/skysleylines account` to check that you are within reach and the nexus has at least 5 raw magic. Use the same spot for both interactions.
 2. With an empty survey balance, aim into the air and right-click with the spyglass. You should see `INSUFFICIENT_CURRENCY`.
 3. Aim into the air and right-click once with the amethyst shard in your main hand. Expect `SUCCESS` and 5,000 survey aether in the account at the default rate.
 4. Use the spyglass once. Expect Crackle vision and a 4,000 aether balance. The effect lasts 1,200 server ticks. At 20 ticks per second this is one minute.
@@ -60,3 +60,5 @@ For a machine interaction, pass the machine’s actual block coordinates instead
 ## 4. Change the pack safely
 
 Keep `kubejs:survey_aether` stable across updates. Editing `'1000'` in the startup file and restarting changes the configured rate. Existing worlds keep their saved rate until an operator previews and applies a migration. Removing the startup definition retains the balance as inactive. Restoring the same ID reactivates it at its saved rate. [Configuration and Save Data](https://github.com/MinecraftModDevelopmentMods/SkysLeyLines/wiki/Configuration-and-Save-Data#shared-accounts-and-recharge)
+
+To let players carry some of that aether away and spend it later, open a personal pool for the same currency. The player energy guide uses the currency registered above and shows how to spend it from the player’s own balance. If you use its spyglass example, replace the spyglass handler above so each click has one payment path. [Player Energy Pools](https://github.com/MinecraftModDevelopmentMods/SkysLeyLines/wiki/Player-Energy-Pools#kubejs)

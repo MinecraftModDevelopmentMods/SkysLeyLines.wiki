@@ -20,7 +20,7 @@ configurations {
 }
 
 dependencies {
-    leyLinesMod 'zone.moddev.mc.skysleylines:SkysLeyLines:0.5.4.121012'
+    leyLinesMod 'zone.moddev.mc.skysleylines:SkysLeyLines:0.5.6.121012'
 }
 ```
 
@@ -46,7 +46,7 @@ Install Sky’s Ley Lines alongside your mod in a regular game instance. For an 
 [[dependencies.yourmod]]
 modId="skysleylines"
 type="optional"
-versionRange="[0.5.4.121012]"
+versionRange="[0.5.6.121012]"
 ordering="AFTER"
 side="BOTH"
 ```
@@ -56,9 +56,11 @@ Choose an entry point based on the job.
 | Job | Entry point | When to call it |
 | --- | --- | --- |
 | Read natural strength for ores, structures, or rituals | `LeyLinesApi.forLevel(level).field()` and `LeyFieldSampler.sampleColumn(x, z)` | Acquire the sampler on the server thread during level load. Its retained sampler supports worker reads. |
+| Find nexus sites in a structure callback | `LeyLinesApi.worldgenSampler(randomState)` and `LeyFieldSampler.nexusesInChunk(chunkX, chunkZ)` | Query on the generation worker. See the [worldgen guide](https://github.com/MinecraftModDevelopmentMods/SkysLeyLines/wiki/Worldgen-and-Nexus-Pins). |
 | Register a paradigm and currencies | `LeyLinesApi.paradigms().register(...)` | Common setup via `enqueueWork`, before registration freezes at load complete. |
 | Inspect balances or pay for a machine action | `NexusPowerService.quoteAt`, `convertAt`, `spendAt`, or `returnToRawAt` | On the owning server thread. Use the position where the action happens. |
 | Read saved rates and active flags | `LeyLinesApi.currencyInfo(level)` | On the server thread. |
+| Give players personal pools or move energy over time | `LeyLinesApi.playerPower(server)` | On the server thread. See [player energy](https://github.com/MinecraftModDevelopmentMods/SkysLeyLines/wiki/Player-Energy-Pools). |
 | Show Ley Vision to a player | `LeyVision.grant` or `revoke` | On the connected player’s server thread. Register custom styles during mod setup. |
 | Enforce protection rules or observe a completed transaction | `NexusTransactionEvent.Pre` or `.Post` | Listen on `NeoForge.EVENT_BUS`. Include the player UUID in the request when one is responsible. |
 
